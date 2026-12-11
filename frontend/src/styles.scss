@@ -1,0 +1,25 @@
+:root {
+  --color-bg: #f4f6fa;
+  --color-surface: #ffffff;
+  --color-text: #1c2430;
+  --color-muted: #5b6676;
+  --color-primary: #1f5eff;
+  --color-primary-dark: #1648c4;
+  --color-border: #cdd5e0;
+  --color-error: #b3261e;
+  --color-error-bg: #fdecea;
+  --radius: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
