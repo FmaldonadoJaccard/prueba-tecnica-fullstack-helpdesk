@@ -1,0 +1,24 @@
+.page__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.btn {
+  padding: 10px 16px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  background: var(--color-primary);
+  border-radius: var(--radius);
+
+  &:hover {
+    background: var(--color-primary-dark);
+  }
+}

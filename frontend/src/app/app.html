@@ -1,1 +1,11 @@
+@if (auth.isLoggedIn()) {
+  <header class="topbar">
+    <a class="topbar__brand" routerLink="/tickets">Helpdesk</a>
+    <div class="topbar__user">
+      <span>{{ auth.displayName() }}</span>
+      <button type="button" (click)="auth.logout()">Cerrar sesión</button>
+    </div>
+  </header>
+}
+
 <router-outlet />

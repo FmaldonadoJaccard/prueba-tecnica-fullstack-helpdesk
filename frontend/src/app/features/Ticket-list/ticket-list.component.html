@@ -1,0 +1,90 @@
+<main class="page">
+    <div class="page__header">
+    <h1>Tickets</h1>
+    <a routerLink="/tickets/new" class="btn">Nuevo ticket</a>
+  </div>
+
+  @if (errorMessage(); as message) {
+    <div class="alert" role="alert">
+      <span>{{ message }}</span>
+      <button type="button" (click)="reload()">Reintentar</button>
+    </div>
+  } @else {
+    @if (result(); as data) {
+      @if (data.items.length === 0) {
+        <p class="empty">No hay tickets para mostrar.</p>
+      } @else {
+        <div class="table-wrap" [class.is-loading]="loading()" [attr.aria-busy]="loading()">
+          <table>
+            <caption class="visually-hidden">Listado de tickets</caption>
+            <thead>
+              <tr>
+                <th scope="col">N°</th>
+                <th scope="col">Título</th>
+                <th scope="col">Prioridad</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Creado por</th>
+                <th scope="col">Comentarios</th>
+                <th scope="col">Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of data.items; track t.id) {
+                <tr>
+                  <td data-label="N°">{{ t.id }}</td>
+                  <td data-label="Título" class="title">{{ t.title }}</td>
+                  <td data-label="Prioridad">
+                    <span [class]="'badge badge--' + t.priority.toLowerCase()">
+                      {{ priorityLabels[t.priority] }}
+                    </span>
+                  </td>
+                  <td data-label="Estado">
+                    <span [class]="'badge badge--' + t.status.toLowerCase()">
+                      {{ statusLabels[t.status] }}
+                    </span>
+                  </td>
+                  <td data-label="Creado por">{{ t.createdByName }}</td>
+                  <td data-label="Comentarios">{{ t.commentCount }}</td>
+                  <td data-label="Fecha">{{ t.createdAt | date: 'dd-MM-yyyy HH:mm' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <nav class="pager" aria-label="Paginación">
+          <p class="pager__info" role="status">
+            @if (range(); as r) {
+              Mostrando {{ r.from }}–{{ r.to }} de {{ data.totalCount }}
+            }
+          </p>
+
+          <label class="pager__size">
+            Por página
+            <select [value]="data.pageSize" (change)="changePageSize($any($event.target).value)">
+              @for (size of pageSizes; track size) {
+                <option [value]="size" [selected]="size === data.pageSize">{{ size }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="pager__buttons">
+            <button type="button" (click)="goToPage(data.page - 1)" [disabled]="data.page <= 1">
+              Anterior
+            </button>
+            <span>Página {{ data.page }} de {{ data.totalPages }}</span>
+            <button
+              type="button"
+              (click)="goToPage(data.page + 1)"
+              [disabled]="data.page >= data.totalPages"
+            >
+              Siguiente
+            </button>
+          </div>
+        </nav>
+      }
+    } @else {
+      <p class="status" role="status">Cargando tickets…</p>
+    }
+  }
+</main>

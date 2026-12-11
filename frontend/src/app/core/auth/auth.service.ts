@@ -15,7 +15,8 @@ export class AuthService {
   private readonly _session = signal<LoginResponse | null>(this.readStoredSession());
 
   readonly displayName = computed(() => this._session()?.displayName ?? '');
-
+  readonly isLoggedIn = computed(() => this._session() !== null);
+  
   get token(): string | null {
     return this._session()?.accessToken ?? null;
   }
