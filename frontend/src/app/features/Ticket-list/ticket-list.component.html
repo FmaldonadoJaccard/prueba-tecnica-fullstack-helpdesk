@@ -32,7 +32,9 @@
               @for (t of data.items; track t.id) {
                 <tr>
                   <td data-label="N°">{{ t.id }}</td>
-                  <td data-label="Título" class="title">{{ t.title }}</td>
+                  <td data-label="Título" class="title">
+                    <a [routerLink]="['/tickets', t.id]">{{ t.title }}</a>
+                  </td>
                   <td data-label="Prioridad">
                     <span [class]="'badge badge--' + t.priority.toLowerCase()">
                       {{ priorityLabels[t.priority] }}

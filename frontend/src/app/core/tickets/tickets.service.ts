@@ -2,11 +2,16 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CreateTicketRequest,
+import {
+  ChangeStatusRequest,
+  CreateTicketRequest,
   PagedResult,
   TicketDetail,
   TicketListItem,
-  TicketQuery, } from '../models/ticket.models';
+  TicketQuery,
+  TicketStatus,
+  UpdateTicketRequest,
+} from '../models/ticket.models';
 
 
 @Injectable({ providedIn: 'root' })
@@ -36,5 +41,17 @@ export class TicketsService {
   }
   create(request: CreateTicketRequest): Observable<TicketDetail> {
     return this.http.post<TicketDetail>(this.baseUrl, request);
+  }
+    getById(id: number): Observable<TicketDetail> {
+    return this.http.get<TicketDetail>(`${this.baseUrl}/${id}`);
+  }
+
+  update(id: number, request: UpdateTicketRequest): Observable<TicketDetail> {
+    return this.http.put<TicketDetail>(`${this.baseUrl}/${id}`, request);
+  }
+
+  changeStatus(id: number, status: TicketStatus): Observable<TicketDetail> {
+    const body: ChangeStatusRequest = { status };
+    return this.http.patch<TicketDetail>(`${this.baseUrl}/${id}/status`, body);
   }
 }

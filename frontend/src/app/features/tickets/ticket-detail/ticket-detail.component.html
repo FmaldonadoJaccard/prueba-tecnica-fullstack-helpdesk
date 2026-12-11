@@ -1,0 +1,98 @@
+<main class="page">
+  <a routerLink="/tickets" class="back">← Volver al listado</a>
+
+  @if (loadError(); as err) {
+    <div class="alert" role="alert">
+      <span>{{ err.message }}</span>
+      @if (!err.notFound) {
+        <button type="button" (click)="reload()">Reintentar</button>
+      }
+    </div>
+  } @else {
+    @if (ticket(); as t) {
+      <article class="card">
+        <header class="card__header">
+          <h1>#{{ t.id }} · {{ t.title }}</h1>
+          <div class="badges">
+            <span [class]="'badge badge--' + t.priority.toLowerCase()">
+              {{ priorityLabels[t.priority] }}
+            </span>
+            <span [class]="'badge badge--' + t.status.toLowerCase()">
+              {{ statusLabels[t.status] }}
+            </span>
+          </div>
+        </header>
+
+        <dl class="meta">
+          <div>
+            <dt>Creado por</dt>
+            <dd>{{ t.createdByName }}</dd>
+          </div>
+          <div>
+            <dt>Fecha de creación</dt>
+            <dd>{{ t.createdAt | date: 'dd-MM-yyyy HH:mm' }}</dd>
+          </div>
+          <div>
+            <dt>Última actualización</dt>
+            <dd>
+              @if (t.updatedAt; as updated) {
+                {{ updated | date: 'dd-MM-yyyy HH:mm' }}
+              } @else {
+                Sin cambios
+              }
+            </dd>
+          </div>
+        </dl>
+
+        <p class="description">{{ t.description }}</p>
+      </article>
+
+      <section class="card" aria-labelledby="status-title">
+        <h2 id="status-title">Cambiar estado</h2>
+
+        @if (actionError(); as message) {
+          <div class="alert" role="alert">{{ message }}</div>
+        }
+
+        @if (t.allowedNextStatuses.length === 0) {
+          <p class="muted">Este ticket está cerrado y no admite más cambios.</p>
+        } @else if (confirmClose()) {
+          <div class="confirm" role="group" aria-labelledby="confirm-text">
+            <p id="confirm-text">
+              ¿Cerrar el ticket definitivamente? Un ticket cerrado no se puede reabrir ni editar.
+            </p>
+            <div class="actions">
+              <button type="button" class="btn btn--secondary" (click)="cancelClose()">
+                Cancelar
+              </button>
+              <button
+                type="button"
+                class="btn btn--danger"
+                [disabled]="changing()"
+                (click)="applyStatus('Closed')"
+              >
+                {{ changing() ? 'Cerrando…' : 'Sí, cerrar ticket' }}
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="actions">
+            @for (s of t.allowedNextStatuses; track s) {
+              <button
+                type="button"
+                class="btn"
+                [class.btn--danger]="s === 'Closed'"
+                [disabled]="changing()"
+                (click)="requestStatus(s)"
+              >
+                {{ s === 'Closed' ? 'Cerrar ticket' : 'Pasar a ' + statusLabels[s] }}
+              </button>
+            }
+          </div>
+        }
+      </section>
+    } @else {
+      <p class="status" role="status">Cargando ticket…</p>
+    }
+  }
+</main>

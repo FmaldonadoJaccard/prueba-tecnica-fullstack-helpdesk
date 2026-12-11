@@ -199,4 +199,12 @@ tbody tr:last-child td {
   .pager__buttons {
     justify-content: space-between;
   }
+  .title a {
+  color: var(--color-primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
 }

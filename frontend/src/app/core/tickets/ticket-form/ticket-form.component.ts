@@ -62,7 +62,7 @@ export class TicketFormComponent {
       })
       .subscribe({
         // En la F5 esto pasará a llevar al detalle del ticket creado.
-        next: () => this.router.navigate(['/tickets']),
+        next: (ticket) => this.router.navigate(['/tickets', ticket.id]),
         error: (error: HttpErrorResponse) => {
           this.saving.set(false);
           this.handleError(error);
