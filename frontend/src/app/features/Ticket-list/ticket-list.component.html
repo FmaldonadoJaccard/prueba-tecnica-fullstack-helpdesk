@@ -1,8 +1,54 @@
 <main class="page">
-    <div class="page__header">
+  <div class="page__header">
     <h1>Tickets</h1>
     <a routerLink="/tickets/new" class="btn">Nuevo ticket</a>
   </div>
+
+  <form class="filters" role="search" (submit)="$event.preventDefault()">
+    <div class="filters__field filters__field--search">
+      <label for="search">Buscar</label>
+      <input
+        id="search"
+        type="search"
+        [formControl]="searchControl"
+        placeholder="Título o descripción…"
+        autocomplete="off"
+        maxlength="100"
+      />
+    </div>
+
+    <div class="filters__field">
+      <label for="status">Estado</label>
+      <select id="status" (change)="changeStatus($any($event.target).value)">
+        <option value="" [selected]="!query().status">Todos</option>
+        @for (s of statuses; track s) {
+          <option [value]="s" [selected]="query().status === s">{{ statusLabels[s] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filters__field">
+      <label for="priority">Prioridad</label>
+      <select id="priority" (change)="changePriority($any($event.target).value)">
+        <option value="" [selected]="!query().priority">Todas</option>
+        @for (p of priorities; track p) {
+          <option [value]="p" [selected]="query().priority === p">{{ priorityLabels[p] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filters__field">
+      <label for="order">Orden</label>
+      <select id="order" (change)="changeOrder($any($event.target).value)">
+        <option value="desc" [selected]="query().descending">Más recientes primero</option>
+        <option value="asc" [selected]="!query().descending">Más antiguos primero</option>
+      </select>
+    </div>
+
+    @if (hasFilters()) {
+      <button type="button" class="filters__clear" (click)="clearFilters()">Limpiar filtros</button>
+    }
+  </form>
 
   @if (errorMessage(); as message) {
     <div class="alert" role="alert">
@@ -12,7 +58,13 @@
   } @else {
     @if (result(); as data) {
       @if (data.items.length === 0) {
-        <p class="empty">No hay tickets para mostrar.</p>
+        <p class="empty">
+          @if (hasFilters()) {
+            Ningún ticket coincide con los filtros.
+          } @else {
+            No hay tickets para mostrar.
+          }
+        </p>
       } @else {
         <div class="table-wrap" [class.is-loading]="loading()" [attr.aria-busy]="loading()">
           <table>
