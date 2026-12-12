@@ -13,6 +13,7 @@ import {
 } from '../../../core/models/ticket.models';
 import { TicketsService } from '../../../core/tickets/tickets.service';
 
+import { TicketCommentsComponent } from '../ticket-comment/ticket-comments.component';
 interface LoadError {
   notFound: boolean;
   message: string;
@@ -20,7 +21,7 @@ interface LoadError {
 
 @Component({
   selector: 'app-ticket-detail',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink,TicketCommentsComponent],
   templateUrl: './ticket-detail.component.html',
   styleUrl: './ticket-detail.component.scss',
 })

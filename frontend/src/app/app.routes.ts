@@ -9,6 +9,7 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'tickets/new', component: TicketFormComponent, canActivate: [authGuard] },
   { path: 'tickets/:id', component: TicketDetailComponent, canActivate: [authGuard] },
+  { path: 'tickets/:id/edit', component: TicketFormComponent, canActivate: [authGuard] },
   { path: 'tickets', component: TicketListComponent, canActivate: [authGuard] },
   { path: '', pathMatch: 'full', redirectTo: 'tickets' },
   { path: '**', redirectTo: 'tickets' },

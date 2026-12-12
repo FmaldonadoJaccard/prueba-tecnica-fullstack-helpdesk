@@ -12,6 +12,9 @@
     @if (ticket(); as t) {
       <article class="card">
         <header class="card__header">
+         @if (t.status !== 'Closed') {
+            <a class="btn btn--secondary" [routerLink]="['/tickets', t.id, 'edit']">Editar</a>
+          }
           <h1>#{{ t.id }} · {{ t.title }}</h1>
           <div class="badges">
             <span [class]="'badge badge--' + t.priority.toLowerCase()">
@@ -91,6 +94,7 @@
           </div>
         }
       </section>
+            <app-ticket-comments [ticketId]="t.id" />
     } @else {
       <p class="status" role="status">Cargando ticket…</p>
     }

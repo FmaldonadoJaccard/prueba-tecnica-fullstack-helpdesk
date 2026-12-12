@@ -1,83 +1,95 @@
 <main class="page">
-  <a routerLink="/tickets" class="back">← Volver al listado</a>
-  <h1>Nuevo ticket</h1>
+  <a [routerLink]="backLink" class="back">
+    {{ isEdit ? '← Volver al ticket' : '← Volver al listado' }}
+  </a>
+  <h1>{{ isEdit ? 'Editar ticket #' + ticketId : 'Nuevo ticket' }}</h1>
 
-  @if (errorMessage(); as message) {
+  @if (loadError(); as message) {
     <div class="alert" role="alert">{{ message }}</div>
+  } @else if (loading()) {
+    <p class="status" role="status">Cargando ticket…</p>
+  } @else {
+    @if (errorMessage(); as message) {
+      <div class="alert" role="alert">{{ message }}</div>
+    }
+
+    <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="title">Título</label>
+        <input
+          id="title"
+          type="text"
+          formControlName="title"
+          autocomplete="off"
+          aria-describedby="title-help"
+          [attr.aria-invalid]="title.touched && title.invalid"
+        />
+        <div class="field__meta" id="title-help">
+          @if (title.touched && title.invalid) {
+            <small class="field-error">
+              @if (title.hasError('required')) {
+                El título es obligatorio.
+              } @else if (title.hasError('minlength')) {
+                El título debe tener al menos {{ titleLimits.min }} caracteres.
+              } @else if (title.hasError('maxlength')) {
+                El título admite hasta {{ titleLimits.max }} caracteres.
+              } @else {
+                {{ title.errors?.['server'] }}
+              }
+            </small>
+          }
+          <span class="counter">{{ title.value.trim().length }} / {{ titleLimits.max }}</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="description">Descripción</label>
+        <textarea
+          id="description"
+          rows="6"
+          formControlName="description"
+          aria-describedby="description-help"
+          [attr.aria-invalid]="description.touched && description.invalid"
+        ></textarea>
+        <div class="field__meta" id="description-help">
+          @if (description.touched && description.invalid) {
+            <small class="field-error">
+              @if (description.hasError('required')) {
+                La descripción es obligatoria.
+              } @else if (description.hasError('minlength')) {
+                La descripción debe tener al menos {{ descriptionLimits.min }} caracteres.
+              } @else if (description.hasError('maxlength')) {
+                La descripción admite hasta {{ descriptionLimits.max }} caracteres.
+              } @else {
+                {{ description.errors?.['server'] }}
+              }
+            </small>
+          }
+          <span class="counter">
+            {{ description.value.trim().length }} / {{ descriptionLimits.max }}
+          </span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="priority">Prioridad</label>
+        <select id="priority" formControlName="priority">
+          @for (p of priorities; track p) {
+            <option [value]="p">{{ priorityLabels[p] }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="actions">
+        <a [routerLink]="backLink" class="btn btn--secondary">Cancelar</a>
+        <button type="submit" class="btn" [disabled]="saving()">
+          @if (saving()) {
+            Guardando…
+          } @else {
+            {{ isEdit ? 'Guardar cambios' : 'Crear ticket' }}
+          }
+        </button>
+      </div>
+    </form>
   }
-
-  <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <div class="field">
-      <label for="title">Título</label>
-      <input
-        id="title"
-        type="text"
-        formControlName="title"
-        autocomplete="off"
-        aria-describedby="title-help"
-        [attr.aria-invalid]="title.touched && title.invalid"
-      />
-      <div class="field__meta" id="title-help">
-        @if (title.touched && title.invalid) {
-          <small class="field-error">
-            @if (title.hasError('required')) {
-              El título es obligatorio.
-            } @else if (title.hasError('minlength')) {
-              El título debe tener al menos {{ titleLimits.min }} caracteres.
-            } @else if (title.hasError('maxlength')) {
-              El título admite hasta {{ titleLimits.max }} caracteres.
-            } @else {
-              {{ title.errors?.['server'] }}
-            }
-          </small>
-        }
-        <span class="counter">{{ title.value.trim().length }} / {{ titleLimits.max }}</span>
-      </div>
-    </div>
-
-    <div class="field">
-      <label for="description">Descripción</label>
-      <textarea
-        id="description"
-        rows="6"
-        formControlName="description"
-        aria-describedby="description-help"
-        [attr.aria-invalid]="description.touched && description.invalid"
-      ></textarea>
-      <div class="field__meta" id="description-help">
-        @if (description.touched && description.invalid) {
-          <small class="field-error">
-            @if (description.hasError('required')) {
-              La descripción es obligatoria.
-            } @else if (description.hasError('minlength')) {
-              La descripción debe tener al menos {{ descriptionLimits.min }} caracteres.
-            } @else if (description.hasError('maxlength')) {
-              La descripción admite hasta {{ descriptionLimits.max }} caracteres.
-            } @else {
-              {{ description.errors?.['server'] }}
-            }
-          </small>
-        }
-        <span class="counter">
-          {{ description.value.trim().length }} / {{ descriptionLimits.max }}
-        </span>
-      </div>
-    </div>
-
-    <div class="field">
-      <label for="priority">Prioridad</label>
-      <select id="priority" formControlName="priority">
-        @for (p of priorities; track p) {
-          <option [value]="p">{{ priorityLabels[p] }}</option>
-        }
-      </select>
-    </div>
-
-    <div class="actions">
-      <a routerLink="/tickets" class="btn btn--secondary">Cancelar</a>
-      <button type="submit" class="btn" [disabled]="saving()">
-        {{ saving() ? 'Guardando…' : 'Crear ticket' }}
-      </button>
-    </div>
-  </form>
 </main>

@@ -1,0 +1,71 @@
+<section class="card" aria-labelledby="comments-title">
+  <h2 id="comments-title">
+    Comentarios
+    @if (comments(); as list) {
+      <span class="count">({{ list.length }})</span>
+    }
+  </h2>
+
+  @if (loadError(); as message) {
+    <div class="alert" role="alert">
+      <span>{{ message }}</span>
+      <button type="button" (click)="reload()">Reintentar</button>
+    </div>
+  } @else {
+    @if (comments(); as list) {
+      @if (list.length === 0) {
+        <p class="muted">Aún no hay comentarios. Sé el primero en comentar.</p>
+      } @else {
+        <ul class="comments">
+          @for (c of list; track c.id) {
+            <li class="comment">
+              <header>
+                <strong>{{ c.createdByName }}</strong>
+                <time [attr.datetime]="c.createdAt">{{ c.createdAt | date: 'dd-MM-yyyy HH:mm' }}</time>
+              </header>
+              <p>{{ c.text }}</p>
+            </li>
+          }
+        </ul>
+      }
+    } @else {
+      <p class="muted" role="status">Cargando comentarios…</p>
+    }
+
+    <form class="comment-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="comment">Agregar comentario</label>
+      <textarea
+        id="comment"
+        rows="3"
+        formControlName="text"
+        aria-describedby="comment-help"
+        [attr.aria-invalid]="text.touched && text.invalid"
+      ></textarea>
+
+      <div class="meta" id="comment-help">
+        @if (text.touched && text.invalid) {
+          <small class="field-error">
+            @if (text.hasError('required')) {
+              El comentario es obligatorio.
+            } @else if (text.hasError('minlength')) {
+              El comentario debe tener al menos {{ limits.min }} caracteres.
+            } @else if (text.hasError('maxlength')) {
+              El comentario admite hasta {{ limits.max }} caracteres.
+            } @else {
+              {{ text.errors?.['server'] }}
+            }
+          </small>
+        }
+        <span class="counter">{{ text.value.trim().length }} / {{ limits.max }}</span>
+      </div>
+
+      @if (actionError(); as message) {
+        <div class="alert" role="alert">{{ message }}</div>
+      }
+
+      <button type="submit" class="btn" [disabled]="saving()">
+        {{ saving() ? 'Enviando…' : 'Comentar' }}
+      </button>
+    </form>
+  }
+</section>
